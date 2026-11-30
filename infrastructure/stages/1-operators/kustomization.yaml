@@ -6,6 +6,7 @@ resources:
   - ../../controllers/cilium
   - ../../controllers/cert-manager
   - ../../controllers/external-secrets
+  - ../../controllers/kyverno
   - ../../controllers/postgres/operator
   - ../../controllers/reloader
   - ../../controllers/tetragon

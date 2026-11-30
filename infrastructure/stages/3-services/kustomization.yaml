@@ -11,3 +11,4 @@ resources:
   - ../../controllers/forgejo
   - ../../controllers/jenkins
   - ../../controllers/garage
+  - ../../controllers/kyverno/policies

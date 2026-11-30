@@ -1,0 +1,76 @@
+# Clone kyverno/harbor-pull into every non-system namespace and keep it in sync when rotated in OpenBao.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: sync-harbor-pull
+spec:
+  rules:
+    - name: clone-harbor-pull
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+      exclude:
+        any:
+          - resources:
+              names:
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - kyverno
+                - flux-system
+                - default
+                - cilium-spire
+                - cert-manager
+                - external-secrets
+                - openbao
+                - cnpg-system
+                - pg-internal
+      generate:
+        generateExisting: true
+        synchronize: true
+        apiVersion: v1
+        kind: Secret
+        name: harbor-pull
+        namespace: "{{ request.object.metadata.name }}"
+        clone:
+          namespace: kyverno
+          name: harbor-pull
+---
+# Automatically attach imagePullSecrets: [harbor-pull] to Pods pulling from hub.xzr.es/*.
+# Autogen is disabled so Kyverno mutates Pods only, avoiding drift on Flux-managed Deployments/StatefulSets.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: inject-harbor-pull
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  rules:
+    - name: add-harbor-pull-containers
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      mutate:
+        patchStrategicMerge:
+          spec:
+            containers:
+              - <(image): "hub.xzr.es/*"
+            imagePullSecrets:
+              - name: harbor-pull
+    - name: add-harbor-pull-init-containers
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      mutate:
+        patchStrategicMerge:
+          spec:
+            initContainers:
+              - <(image): "hub.xzr.es/*"
+            imagePullSecrets:
+              - name: harbor-pull

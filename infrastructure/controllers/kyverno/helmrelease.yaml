@@ -1,0 +1,61 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kyverno
+  namespace: kyverno
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: kyverno
+      version: "3.10.0"
+      sourceRef:
+        kind: HelmRepository
+        name: kyverno
+        namespace: kyverno
+      interval: 12h
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    # Single-replica sizing for the homelab; exclude core control namespaces from webhooks so a Kyverno outage never blocks Flux or kube-system.
+    config:
+      webhooks:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: NotIn
+                values:
+                  - kube-system
+                  - kube-public
+                  - kube-node-lease
+                  - kyverno
+                  - flux-system
+    admissionController:
+      replicas: 1
+      rbac:
+        clusterRole:
+          extraResources:
+            # needed to read the source harbor-pull Secret when evaluating generate policies
+            - apiGroups: [""]
+              resources: ["secrets"]
+              verbs: ["get", "list", "watch"]
+    backgroundController:
+      replicas: 1
+      rbac:
+        clusterRole:
+          extraResources:
+            # needed to clone and sync Secrets (e.g. harbor-pull) across namespaces
+            - apiGroups: [""]
+              resources: ["secrets"]
+              verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+    reportsController:
+      replicas: 1
+    # Not using CleanupPolicies yet; keep the footprint small
+    cleanupController:
+      enabled: false

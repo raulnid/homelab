@@ -16,8 +16,7 @@ spec:
       labels:
         app: wg-beacon
     spec:
-      imagePullSecrets:
-        - name: harbor-pull
+      # imagePullSecrets: [harbor-pull] is injected by Kyverno (inject-harbor-pull)
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

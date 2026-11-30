@@ -18,6 +18,7 @@ spec:
           - external-secrets
           - jenkins            # kubernetes plugin (kaniko agents)
           - kube-system        # coredns, hubble, tetragon-operator
+          - kyverno
           - local-path-storage
           - logging            # alloy discovery
           - monitoring         # prometheus-operator, kube-state-metrics, grafana sidecar, prometheus SD
@@ -48,6 +49,8 @@ specs:
     ingress: [{ fromEntities: [kube-apiserver, remote-node, host], toPorts: [{ ports: [{ port: "10250", protocol: TCP }] }] }]
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: openbao, app.kubernetes.io/name: openbao-agent-injector } }
     ingress: [{ fromEntities: [kube-apiserver, remote-node, host], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
+  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: kyverno, app.kubernetes.io/component: admission-controller } }
+    ingress: [{ fromEntities: [kube-apiserver, remote-node, host], toPorts: [{ ports: [{ port: "9443", protocol: TCP }] }] }]
 ---
 # SPIRE agents run on the host network of every node
 apiVersion: cilium.io/v2
