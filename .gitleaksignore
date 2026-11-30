@@ -1,0 +1,2 @@
+# Public Forgejo OIDC client ID (Helm chart names client_id "key"); actual client_secret comes from OpenBao.
+4aeec8a523053f87fe74e0dda2277da2e58fc0f2:infrastructure/controllers/forgejo/external-secrets.yaml:generic-api-key:39
