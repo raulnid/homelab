@@ -1,3 +1,4 @@
+# ADR-0007: single-node Garage S3 backup target on patron's HDD (separate failure domain from nodo1-nodo3 SSDs).
 # Single node, no replication: this is the backup target, the data it holds is replicated elsewhere.
 metadata_dir = "/var/lib/garage/meta"
 data_dir = "/var/lib/garage/data"

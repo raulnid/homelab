@@ -23,7 +23,7 @@ spec:
     remediation:
       retries: 3
   values:
-    # Single-replica sizing for the homelab; exclude core control namespaces from webhooks so a Kyverno outage never blocks Flux or kube-system.
+    # ADR-0006: single-replica sizing; exclude core control namespaces from webhooks so a Kyverno outage never blocks Flux or kube-system.
     config:
       webhooks:
         - namespaceSelector:

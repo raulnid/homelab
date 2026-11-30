@@ -31,6 +31,7 @@ specs:
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: linkding, app.kubernetes.io/name: linkding } }
     ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }] }]
 ---
+# ADR-0004 / ADR-0005: Gateway uses Envoy ("ingress" entity), so SPIRE pod auth does not apply here; hairpin clients allow both hops.
 # Pods calling https://*.xzr.es go through the gateway VIP (OIDC back-channel to auth.xzr.es, kaniko pushing
 # to hub.xzr.es). Two checks apply on that path: L3/L4 from the pod to the "ingress" entity on 443, and then
 # Cilium's Envoy checks the pod's egress policy against the final backend at L7 and answers 403 if it isn't

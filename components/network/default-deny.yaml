@@ -1,3 +1,4 @@
+# ADR-0004: cluster-wide default-deny; every allowed flow is declared explicitly in this directory.
 # Cluster-wide default-deny. Selecting every pod with an ingress and an egress section switches
 # both directions to deny; everything else in this directory is an explicit allow for one flow.
 # Host-network pods (cilium, node-exporter, spire-agent, tetragon) are not endpoints and are not affected.

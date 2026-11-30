@@ -23,6 +23,7 @@ spec:
       securityContext:
         fsGroup: 33
         seccompProfile: { type: RuntimeDefault }
+      # ADR-0002: merge Homelab Root CA with certifi public roots so OIDC (auth.xzr.es) and bookmarked sites both verify.
       # requests trusts one bundle only: certifi's public roots plus the step-ca root, so both
       # auth.xzr.es and the bookmarked sites verify
       initContainers:

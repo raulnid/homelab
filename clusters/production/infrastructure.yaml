@@ -1,3 +1,4 @@
+# ADR-0001: staged Flux Kustomizations (1-operators -> 2-core -> 3-services) with wait: false so one slow HelmRelease doesn't stall unrelated updates.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:

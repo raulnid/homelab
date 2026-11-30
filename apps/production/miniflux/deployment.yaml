@@ -32,6 +32,7 @@ spec:
               valueFrom: { secretKeyRef: { name: miniflux-db-creds, key: username } }
             - name: DB_PASSWORD
               valueFrom: { secretKeyRef: { name: miniflux-db-creds, key: password } }
+            # ADR-0002: PostgreSQL verify-full mTLS with OpenBao-rotated passwords and 24h client cert (0440 key for libpq).
             - name: DATABASE_URL
               value: "host=pg-rw.pg-internal.svc.cluster.local dbname=miniflux user=$(DB_USER) password=$(DB_PASSWORD) sslmode=verify-full sslrootcert=/etc/pg-ca/ca.crt sslcert=/etc/pg-tls/tls.crt sslkey=/etc/pg-tls/tls.key"
             - { name: RUN_MIGRATIONS, value: "1" }

@@ -21,6 +21,7 @@ spec:
     # was `mtu: 1400`: the chart key is uppercase, so it was ignored. 1500 = eno1 MTU, Cilium sizes the pods from it
     MTU: 1500
     kubeProxyReplacement: true
+    # ADR-0004: enforce cluster-wide default-deny (components/network) with IPsec encryption on cross-node traffic.
     # Enforce the default-deny in components/network. `true` only logs would-be drops (verdict AUDIT in Hubble),
     # except at the gateway: its L7 check of in-cluster clients drops even in audit mode.
     policyAuditMode: false
@@ -43,6 +44,7 @@ spec:
       type: ipsec
       ipsec:
         keyFile: keys
+    # ADR-0005: SPIRE backs authentication.mode: required on non-DNS pod-to-pod TCP ingress policies.
     authentication:
       enabled: true
       mutual:

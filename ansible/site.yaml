@@ -60,7 +60,7 @@
     - name: Longhorn data directory
       ansible.builtin.file: { path: /var/lib/longhorn, state: directory, mode: "0755" }
 
-# Garage runs as uid 1000 on patron's data disk; hostPath PVs need the directories to exist
+# ADR-0007: Garage runs as uid 1000 on patron's HDD; hostPath PVs need the directories to exist.
 - name: Garage storage
   hosts: patron
   tasks:

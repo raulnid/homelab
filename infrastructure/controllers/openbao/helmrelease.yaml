@@ -89,6 +89,7 @@ spec:
               tls_key_file  = "/openbao/config/tls/internal/tls.key"
             }
 
+            # ADR-0003: plaintext :8080 serves only Cilium Gateway (vault.xzr.es), protected by IPsec + default-deny; :8200 stays TLS.
             listener "tcp" {
               address     = "0.0.0.0:8080"
               tls_disable = 1
@@ -113,6 +114,7 @@ spec:
             api_addr     = "https://$(HOSTNAME).openbao-openbao-internal.openbao.svc.cluster.local:8200"
             cluster_addr = "https://$(HOSTNAME).openbao-openbao-internal.openbao.svc.cluster.local:8201"
 
+            # ADR-0003: static auto-unseal from a k8s Secret for unattended bare-metal recovery without a cloud KMS.
             seal "static" {
               current_key_id = "unsealkey-2026"
               current_key    = "file:///openbao/config/seal/unseal.key"
