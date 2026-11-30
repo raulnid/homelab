@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: harbor-app
+  namespace: my-app
+spec:
+  containers:
+    - name: app
+      image: hub.xzr.es/library/wg-beacon:0.1.0
+  imagePullSecrets:
+    - name: harbor-pull

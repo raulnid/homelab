@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: harbor-app
+  namespace: my-app
+spec:
+  containers:
+    - name: app
+      image: hub.xzr.es/library/wg-beacon:0.1.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: harbor-init
+  namespace: my-app
+spec:
+  initContainers:
+    - name: init
+      image: hub.xzr.es/library/init:0.1.0
+  containers:
+    - name: app
+      image: ghcr.io/raulnid/herakles:0.3.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: public-app
+  namespace: my-app
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/raulnid/herakles:0.3.0

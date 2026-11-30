@@ -1,0 +1,108 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kustomize-kubeconform:
+    name: Kustomize & Kubeconform
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFORM_VERSION: v0.6.7
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Build and validate all Flux Kustomizations
+        run: |
+          set -euo pipefail
+          for path in \
+            clusters/production \
+            infrastructure/stages/1-operators \
+            infrastructure/stages/2-core \
+            infrastructure/stages/3-services \
+            apps/production
+          do
+            echo "::group::Validate ${path}"
+            kubectl kustomize "${path}" \
+              | sed 's/\${VPS_IP}/198.51.100.1/g' \
+              | kubeconform \
+                  -strict \
+                  -summary \
+                  -ignore-missing-schemas \
+                  -schema-location default \
+                  -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+            echo "::endgroup::"
+          done
+
+  kyverno-test:
+    name: Kyverno Policy Tests
+    runs-on: ubuntu-latest
+    env:
+      KYVERNO_VERSION: v1.20.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Kyverno CLI
+        run: |
+          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION#v}_linux_x86_64.tar.gz" \
+            | tar -xz -C /usr/local/bin kyverno
+
+      - name: Run policy unit tests
+        run: kyverno test infrastructure/controllers/kyverno/policies/tests
+
+  unit-tests:
+    name: Python Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test Garage bootstrap idempotency
+        run: python3 infrastructure/controllers/garage/bootstrap_test.py
+
+  ansible:
+    name: Ansible Lint & Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible and ansible-lint
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install ansible-core ansible-lint
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yaml
+
+      - name: Syntax check and lint
+        working-directory: ansible
+        run: |
+          ansible-playbook --syntax-check site.yaml
+          ansible-lint --profile basic site.yaml
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks
+        run: |
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+
+      - name: Scan repository for secrets
+        run: gitleaks detect --source . --verbose --redact

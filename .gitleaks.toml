@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and public non-secret identifiers"
+paths = [
+  '''infrastructure/controllers/kyverno/policies/tests/.*\.yaml$''',
+]

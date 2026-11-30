@@ -1,0 +1,23 @@
+# Local editor / AI tooling
+.claude/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Python / Ansible / OpenTofu local artifacts
+__pycache__/
+*.py[cod]
+*.retry
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Never commit raw key material or kubeconfigs
+*.pem
+*.key
+*.crt
+kubeconfig*
