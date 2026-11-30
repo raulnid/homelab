@@ -1,76 +1,77 @@
-# Clone kyverno/harbor-pull into every non-system namespace and keep it in sync when rotated in OpenBao.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# ADR-0006: centralize Harbor pull-secret distribution (sync-harbor-pull) and Pod-only injection
+# using Kyverno v1.20 CEL policies (policies.kyverno.io/v1).
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
 metadata:
   name: sync-harbor-pull
 spec:
-  rules:
-    - name: clone-harbor-pull
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-      exclude:
-        any:
-          - resources:
-              names:
-                - kube-system
-                - kube-public
-                - kube-node-lease
-                - kyverno
-                - flux-system
-                - default
-                - cilium-spire
-                - cert-manager
-                - external-secrets
-                - openbao
-                - cnpg-system
-                - pg-internal
-      generate:
-        generateExisting: true
-        synchronize: true
-        apiVersion: v1
-        kind: Secret
-        name: harbor-pull
-        namespace: "{{ request.object.metadata.name }}"
-        clone:
-          namespace: kyverno
-          name: harbor-pull
+  evaluation:
+    generateExisting:
+      enabled: true
+    synchronize:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  matchConditions:
+    - name: non-system-namespace
+      expression: >-
+        !(object.metadata.name in [
+          "kube-system", "kube-public", "kube-node-lease", "kyverno",
+          "flux-system", "default", "cilium-spire", "cert-manager",
+          "external-secrets", "openbao", "cnpg-system", "pg-internal"
+        ])
+  variables:
+    - name: targetNs
+      expression: object.metadata.name
+    - name: source
+      expression: resource.Get("v1", "secrets", "kyverno", "harbor-pull")
+  generate:
+    - expression: >-
+        generator.Apply(variables.targetNs, [{
+          "apiVersion": "v1",
+          "kind": "Secret",
+          "metadata": { "name": "harbor-pull" },
+          "type": variables.source.type,
+          "data": variables.source.data
+        }])
 ---
 # Automatically attach imagePullSecrets: [harbor-pull] to Pods pulling from hub.xzr.es/*.
-# Autogen is disabled so Kyverno mutates Pods only, avoiding drift on Flux-managed Deployments/StatefulSets.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# podControllers is empty so Kyverno mutates Pods only, avoiding drift on Flux-managed Deployments.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
 metadata:
   name: inject-harbor-pull
-  annotations:
-    pod-policies.kyverno.io/autogen-controllers: none
 spec:
-  rules:
-    - name: add-harbor-pull-containers
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      mutate:
-        patchStrategicMerge:
-          spec:
-            containers:
-              - <(image): "hub.xzr.es/*"
-            imagePullSecrets:
-              - name: harbor-pull
-    - name: add-harbor-pull-init-containers
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      mutate:
-        patchStrategicMerge:
-          spec:
-            initContainers:
-              - <(image): "hub.xzr.es/*"
-            imagePullSecrets:
-              - name: harbor-pull
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: uses-harbor-image
+      expression: >-
+        object.spec.containers.exists(c, c.image.startsWith("hub.xzr.es/")) ||
+        (has(object.spec.initContainers) && object.spec.initContainers.exists(c, c.image.startsWith("hub.xzr.es/")))
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              imagePullSecrets: [
+                Object.spec.imagePullSecrets{
+                  name: "harbor-pull"
+                }
+              ]
+            }
+          }
