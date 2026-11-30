@@ -1,4 +1,5 @@
 # Postgres (CNPG cluster pg-internal/pg). Only the primary takes client connections.
+# ADR-0005: require SPIRE mutual auth on all pod-to-pod database ingress (LAN VIP world rules stay unauthenticated).
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -10,7 +11,8 @@ spec:
       cnpg.io/cluster: pg
       cnpg.io/instanceRole: primary
   ingress:
-    - fromEndpoints:
+    - authentication: { mode: required }
+      fromEndpoints:
         - matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik }
         - matchLabels: { k8s:io.kubernetes.pod.namespace: powerdns, app.kubernetes.io/name: powerdns-auth }
         - matchLabels: { k8s:io.kubernetes.pod.namespace: step-ca, app: step-ca }
@@ -55,7 +57,8 @@ spec:
       k8s:io.kubernetes.pod.namespace: pg-internal
       cnpg.io/cluster: pg
   ingress:
-    - fromEndpoints:
+    - authentication: { mode: required }
+      fromEndpoints:
         - matchLabels: { k8s:io.kubernetes.pod.namespace: pg-internal, cnpg.io/cluster: pg }
         - matchLabels: { k8s:io.kubernetes.pod.namespace: cnpg-system, app.kubernetes.io/name: cloudnative-pg }
       toPorts: &pgports
@@ -83,6 +86,7 @@ spec:
             - { port: "8000", protocol: TCP }
 ---
 # ProjectSend's own MySQL (it doesn't support Postgres): only ProjectSend talks to it.
+# ADR-0005: SPIRE mutual auth adds CNI-level cryptographic identity where MySQL lacks client-cert mTLS.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -90,7 +94,8 @@ metadata:
 specs:
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: mysql } }
     ingress:
-      - fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }]
+      - authentication: { mode: required }
+        fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }]
         toPorts: [{ ports: [{ port: "3306", protocol: TCP }] }]
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }
     egress:
@@ -108,7 +113,8 @@ spec:
       k8s:io.kubernetes.pod.namespace: valkey
       app.kubernetes.io/name: valkey
   ingress:
-    - fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: valkey, app.kubernetes.io/name: valkey } }]
+    - authentication: { mode: required }
+      fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: valkey, app.kubernetes.io/name: valkey } }]
       toPorts: [{ ports: [{ port: "6379", protocol: TCP }] }]
     - fromEntities: [world]
       toPorts: [{ ports: [{ port: "6379", protocol: TCP }] }]

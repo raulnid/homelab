@@ -60,6 +60,7 @@ spec:
       k8s:io.kubernetes.pod.namespace: powerdns
       app.kubernetes.io/name: powerdns-auth
   ingress:
+    # ADR-0005: DNS :1053 stays without SPIRE auth (UDP first-packet drop + bootstrap loop); HTTP API :8081 requires it.
     - fromEndpoints:
         - matchLabels: { k8s:io.kubernetes.pod.namespace: kube-system, k8s:k8s-app: kube-dns }
       toPorts:
@@ -67,7 +68,8 @@ spec:
             - { port: "1053", protocol: UDP }
             - { port: "1053", protocol: TCP }
     # HTTP API: external-dns, the DNS-01 webhook and the zone CronJob
-    - fromEndpoints:
+    - authentication: { mode: required }
+      fromEndpoints:
         - matchLabels: { k8s:io.kubernetes.pod.namespace: external-dns, app.kubernetes.io/name: external-dns }
         - matchLabels: { k8s:io.kubernetes.pod.namespace: cert-manager, app.kubernetes.io/name: cert-manager-webhook-pdns }
         - matchExpressions:
