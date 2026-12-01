@@ -71,6 +71,41 @@ specs:
         toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
       - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }]
         toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+  # VPS -> *.xzr.es: the VPS routes the gateway VIP into the tunnel and the wireguard pod masquerades
+  # it, so the pod is the client and needs every backend that has an HTTPRoute.
+  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }
+    egress:
+      - toEntities: [ingress]
+        toPorts:
+          - ports:
+              - { port: "443", protocol: TCP }
+              - { port: "80", protocol: TCP }
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
+        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo, app.kubernetes.io/name: forgejo } }]
+        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }]
+        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: jenkins, app.kubernetes.io/component: jenkins-controller } }]
+        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: mealie, app: mealie } }]
+        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana } }]
+        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: openbao, app.kubernetes.io/name: openbao, component: server } }]
+        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }]
+        toPorts: [{ ports: [{ port: "80", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: siyuan, app: siyuan } }]
+        toPorts: [{ ports: [{ port: "6806", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: stremio, app: stremio } }]
+        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: homepage, app.kubernetes.io/name: homepage } }]
+        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: miniflux, app.kubernetes.io/name: miniflux } }]
+        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
+      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: linkding, app.kubernetes.io/name: linkding } }]
+        toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }]
   # kaniko agents -> hub.xzr.es
   - endpointSelector:
       matchExpressions:
