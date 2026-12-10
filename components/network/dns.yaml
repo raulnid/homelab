@@ -1,6 +1,6 @@
 # DNS chain:
 #   pods -> CoreDNS -> xzr.es: powerdns-auth, unknown xzr.es names and the rest: 1.1.1.1
-#   LAN  -> 192.168.1.250 (Blocky, ad blocking) -> xzr.es and cluster.local: CoreDNS, everything else: 1.1.1.1
+#   LAN  -> 192.168.1.250 (Blocky, ad blocking) -> xzr.es and cluster.local: CoreDNS, everything else: Quad9 (DoH/DoT)
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -41,11 +41,12 @@ spec:
             - { port: "1053", protocol: TCP }
   # CoreDNS (xzr.es, cluster.local) is already allowed by default-deny
   egress:
-    - toCIDR: [1.1.1.1/32, 1.0.0.1/32]
+    # Quad9 DoH and DoT (dns.quad9.net)
+    - toCIDR: [9.9.9.9/32, 149.112.112.112/32]
       toPorts:
         - ports:
-            - { port: "53", protocol: UDP }
-            - { port: "53", protocol: TCP }
+            - { port: "443", protocol: TCP }
+            - { port: "853", protocol: TCP }
     # blocklist downloads (cdn.jsdelivr.net)
     - toEntities: [world]
       toPorts: [{ ports: [{ port: "443", protocol: TCP }] }]

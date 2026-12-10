@@ -15,7 +15,7 @@ A bare-metal Kubernetes cluster running in my home, built like production infras
 - **Zero secrets in Git.** Every credential lives in OpenBao and reaches workloads through the External Secrets Operator. Database passwords are rotated by OpenBao every 24 hours, and CI enforces zero leaked secrets with Gitleaks.
 - **Private PKI with an offline root.** An offline root CA signs two name-constrained intermediates: step-ca for ACME and OpenBao for internal certificates ([ADR-0002](docs/adr/ADR-0002-private-pki-and-database-mtls.md)). Every web service is served over HTTPS signed by that root, and PostgreSQL uses mutual TLS (`verify-full` + 24-hour client certificates whose CN matches the role, on top of rotated passwords).
 - **Single sign-on.** authentik is the identity provider for OpenBao, Grafana, Harbor, Jenkins, Forgejo, Miniflux, and Linkding, and fronts Hubble through its proxy. Group membership in authentik decides who is an admin in each one.
-- **Split-horizon DNS.** The public `xzr.es` zone lives in Cloudflare. On the LAN, Blocky handles ad-blocking resolution and forwards `xzr.es` through CoreDNS to PowerDNS Authoritative; any unknown name falls through to Cloudflare `1.1.1.1`.
+- **Split-horizon DNS.** The public `xzr.es` zone lives in Cloudflare. On the LAN, Blocky handles ad-blocking resolution and forwards `xzr.es` through CoreDNS to PowerDNS Authoritative; external LAN queries go to Quad9 over DoH/DoT, while unknown `xzr.es` names fall through CoreDNS to Cloudflare `1.1.1.1`.
 - **Zero-trust network.** Every pod starts with default-deny ingress and egress ([ADR-0004](docs/adr/ADR-0004-default-deny-cilium-network-policies.md)). Each flow is an explicit Cilium policy pinned to pod labels and ports, node-to-node traffic is encrypted with IPsec, non-DNS pod-to-pod TCP boundaries enforce SPIRE mutual authentication ([ADR-0005](docs/adr/ADR-0005-spire-mutual-authentication-scope.md)), and Tetragon adds runtime security observability.
 - **Policy automation & self-hosted delivery.** Jenkins pipelines defined as code build images with kaniko in ephemeral pods and push them to Harbor (`hub.xzr.es`). Kyverno syncs Harbor pull credentials across namespaces and injects `imagePullSecrets` on Pods without causing Flux drift ([ADR-0006](docs/adr/ADR-0006-kyverno-harbor-credential-distribution.md)).
 - **Validated like application code.** GitHub Actions validates every Kustomization (`kustomize` + `kubeconform`), runs Kyverno policy unit tests (`kyverno test`), tests the Garage bootstrap Job for idempotency, lints Ansible, and scans Git history with Gitleaks.
@@ -42,8 +42,8 @@ flowchart LR
         end
     end
 
-    blocky -->|everything else| cfdns[1.1.1.1]
-    coredns -->|unknown xzr.es names| cfdns
+    blocky -->|everything else, DoH/DoT| quad9[Quad9]
+    coredns -->|unknown xzr.es names| cfdns[1.1.1.1]
 ```
 
 Public traffic enters through a VPS. The cluster dials out to it over WireGuard, so nothing has to be port-forwarded at home. Inside the house, a single Cilium Gateway terminates TLS for every `*.xzr.es` service, and Cilium LB-IPAM announces service IPs on the LAN over L2.

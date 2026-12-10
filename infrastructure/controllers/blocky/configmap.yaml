@@ -13,14 +13,21 @@ data:
     upstreams:
       groups:
         default:
-          - 1.1.1.1
-          - 1.0.0.1
+          - https://dns.quad9.net/dns-query
+          - tcp-tls:dns.quad9.net:853
       timeout: 2s
       init:
         strategy: fast
-    # list downloads resolve here, not through CoreDNS, so they work while CoreDNS is restarting
+    # upstream hostnames and list downloads resolve here, not through CoreDNS, so they work while CoreDNS is restarting
     bootstrapDns:
-      - upstream: 1.1.1.1
+      - upstream: https://dns.quad9.net/dns-query
+        ips:
+          - 9.9.9.9
+          - 149.112.112.112
+      - upstream: tcp-tls:dns.quad9.net:853
+        ips:
+          - 9.9.9.9
+          - 149.112.112.112
 
     # internal names via CoreDNS (10.96.0.10, kubeadm's fixed clusterDNS): xzr.es from powerdns-auth first
     conditional:
