@@ -1,0 +1,47 @@
+# Static PWA. No HTTPRoute here: grimorio.xzr.es goes to authentik's embedded outpost, which logs the
+# user in and proxies to this Service (authentik/grimorio-route.yaml, Provider for Grimorio).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grimorio
+  labels:
+    app.kubernetes.io/name: grimorio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: grimorio
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: grimorio
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: nginx
+          # private Harbor project: the site stays out of this public repo, the image is built and pushed by hand
+          image: hub.xzr.es/private/grimorio:v20@sha256:647c039501f52c763f5881b65121ef766056a22f748d40500fb79a13ed25e10a
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /, port: http }
+          livenessProbe:
+            httpGet: { path: /, port: http }
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            # pid file and temp paths of the unprivileged image
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -8,4 +8,5 @@ resources:
   - namespace.yaml
   - httproute.yaml
   - hubble-route.yaml
+  - grimorio-route.yaml
   - blueprints

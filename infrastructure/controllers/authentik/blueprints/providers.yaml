@@ -301,3 +301,39 @@ entries:
     refresh_token_validity: days=30
     signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
     sub_mode: hashed_user_id
+- model: authentik_providers_proxy.proxyprovider
+  state: present
+  identifiers:
+    name: Provider for Grimorio
+  attrs:
+    access_token_validity: hours=24
+    authentication_flow: null
+    authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+    basic_auth_enabled: false
+    certificate: null
+    cookie_domain: ''
+    external_host: https://grimorio.xzr.es
+    intercept_header_auth: true
+    internal_host: http://grimorio.grimorio.svc.cluster.local:8080
+    internal_host_ssl_validation: true
+    invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+    mode: proxy
+    name: Provider for Grimorio
+    property_mappings:
+    - !Find [authentik_providers_oauth2.scopemapping, [name, 'authentik default OAuth Mapping: Proxy outpost']]
+    - !Find [authentik_providers_oauth2.scopemapping, [name, 'authentik default OAuth Mapping: OpenID ''openid''']]
+    - !Find [authentik_providers_oauth2.scopemapping, [name, 'authentik default OAuth Mapping: OpenID ''email''']]
+    - !Find [authentik_providers_oauth2.scopemapping, [name, 'authentik default OAuth Mapping: OpenID ''profile''']]
+    refresh_token_validity: days=30
+    # browsers fetch the PWA manifest (and Safari the home-screen icon) without cookies, so they skip the login
+    skip_path_regex: '^/(manifest\.webmanifest|icons/.*)$'
+# Proxy providers only work once an outpost serves them. This list is the whole set: a provider
+# assigned in the WebUI and missing here is dropped on the next blueprint apply.
+- model: authentik_outposts.outpost
+  state: present
+  identifiers:
+    managed: goauthentik.io/outposts/embedded
+  attrs:
+    providers:
+    - !Find [authentik_providers_proxy.proxyprovider, [name, Provider for Hubble]]
+    - !Find [authentik_providers_proxy.proxyprovider, [name, Provider for Grimorio]]
