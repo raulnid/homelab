@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: control
-          image: ghcr.io/raulnid/control:latest
+          image: ghcr.io/raulnid/control:8308f654@sha256:8b5cbcae66b92ecc1041a51a532069479c4e6778abe5d6d7b4992005eeb03258
           ports:
             - name: http
               containerPort: 8080
