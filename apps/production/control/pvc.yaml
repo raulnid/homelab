@@ -1,0 +1,12 @@
+# Persisted device registry (devices.json: offline devices, MACs for WoL, custom names & map pins)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: control-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi

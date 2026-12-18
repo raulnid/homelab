@@ -58,6 +58,18 @@ spec:
             secretKeyRef:
               name: jenkins-oidc
               key: client_secret
+        - name: GITHUB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: jenkins-github
+              key: username
+              optional: true
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: jenkins-github
+              key: token
+              optional: true
       JCasC:
         defaultConfig: true
         configScripts:
@@ -81,6 +93,17 @@ spec:
                         name: Jenkins Admins
                         permissions:
                           - Overall/Administer
+          credentials: |
+            credentials:
+              system:
+                domainCredentials:
+                  - credentials:
+                      - usernamePassword:
+                          scope: GLOBAL
+                          id: github-pat
+                          username: "${GITHUB_USERNAME:-raulnid}"
+                          password: "${GITHUB_TOKEN:-}"
+                          description: "GitHub PAT for private repositories (OpenBao infra/jenkins/github)"
           jobs: |
             jobs:
               - script: |
@@ -98,6 +121,31 @@ spec:
                         scm {
                           git {
                             remote { url('https://github.com/raulnid/wg-beacon.git') }
+                            branch('*/main')
+                          }
+                        }
+                        scriptPath('Jenkinsfile')
+                      }
+                    }
+                  }
+              - script: |
+                  pipelineJob('control') {
+                    description('Builds the control API + Web UI image and pushes it privately to ghcr.io/raulnid/control')
+                    properties {
+                      pipelineTriggers {
+                        triggers {
+                          pollSCM { scmpoll_spec('H/5 * * * *') }
+                        }
+                      }
+                    }
+                    definition {
+                      cpsScm {
+                        scm {
+                          git {
+                            remote {
+                              url('https://github.com/raulnid/control.git')
+                              credentials('github-pat')
+                            }
                             branch('*/main')
                           }
                         }

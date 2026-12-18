@@ -26,6 +26,7 @@ data:
         - SiYuan: { href: https://siyuan.xzr.es, icon: siyuan.png, description: Notas }
         - ProjectSend: { href: https://files.xzr.es, icon: projectsend.png, description: Archivos }
         - Stremio: { href: https://stremio.xzr.es, icon: stremio.png, description: Pelis y series }
+        - Control: { href: https://control.xzr.es, icon: mdi-radar, description: Dispositivos }
     - Plataforma:
         - Grafana: { href: https://stats.xzr.es, icon: grafana.png, description: Métricas }
         - Hubble: { href: https://hubble.xzr.es, icon: cilium.png, description: Red }
