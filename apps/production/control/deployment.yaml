@@ -7,9 +7,7 @@ metadata:
   annotations:
     reloader.stakater.com/auto: "true"
 spec:
-  # 0 until Jenkins has built and pushed the first image to ghcr.io/raulnid/control
-  # (ImagePullBackOff keeps the Flux apps Kustomization unhealthy because wait: true)
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
