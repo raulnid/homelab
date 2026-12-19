@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: loki
+  namespace: logging
+spec:
+  parentRefs:
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
+      sectionName: tcp-loki
+  rules:
+    - backendRefs:
+        - name: loki
+          port: 3100

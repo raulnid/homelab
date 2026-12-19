@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: control-agent
+spec:
+  parentRefs:
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
+      sectionName: tls-control-agent
+  hostnames:
+    - "agent.control.xzr.es"
+  rules:
+    - backendRefs:
+        - name: control-agent
+          port: 443

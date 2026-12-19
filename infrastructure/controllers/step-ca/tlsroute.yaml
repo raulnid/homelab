@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: step-ca
+  namespace: step-ca
+spec:
+  parentRefs:
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
+      sectionName: tls-ca
+  hostnames:
+    - "ca.xzr.es"
+  rules:
+    - backendRefs:
+        - name: step-ca
+          port: 9000
