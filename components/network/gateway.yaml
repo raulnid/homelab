@@ -143,6 +143,13 @@ metadata:
 specs:
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }
     egress:
+      # Forwarded wg0 packets skip socket-LB connect() and hit tc egress pre-DNAT against the 192.168.1.240 VIP
+      - toCIDR: ["192.168.1.240/32"]
+        toPorts:
+          - ports:
+              - { port: "80", protocol: TCP }
+              - { port: "443", protocol: TCP }
+              - { port: "3100", protocol: TCP }
       - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: envoy-gateway-system, app.kubernetes.io/component: proxy } }]
         toPorts:
           - ports:
