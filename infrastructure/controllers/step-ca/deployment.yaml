@@ -32,6 +32,7 @@ spec:
               sed \
                 -e "s#__DB_USER__#$(esc "$DB_USER")#g" \
                 -e "s#__DB_PASSWORD__#$(esc "$DB_PASSWORD")#g" \
+                -e "s#__DEVICES_ENCRYPTED_KEY__#$(esc "$DEVICES_ENCRYPTED_KEY")#g" \
                 /config-template/ca.json > /config/ca.json
           securityContext:
             allowPrivilegeEscalation: false
@@ -47,6 +48,11 @@ spec:
                 secretKeyRef:
                   name: step-ca-db
                   key: password
+            - name: DEVICES_ENCRYPTED_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: step-ca-devices
+                  key: encrypted_key
           volumeMounts:
             - name: config-template
               mountPath: /config-template
@@ -99,6 +105,9 @@ spec:
             - name: secrets
               mountPath: /home/step/secrets
               readOnly: true
+            - name: devices-secret
+              mountPath: /home/step/devices
+              readOnly: true
             - name: pg-tls
               mountPath: /home/step/pg-tls
               readOnly: true
@@ -124,6 +133,13 @@ spec:
             items:
               - key: intermediate_ca_key
                 path: intermediate_ca_key
+              - key: password
+                path: password
+        - name: devices-secret
+          secret:
+            secretName: step-ca-devices
+            defaultMode: 0440
+            items:
               - key: password
                 path: password
         - name: pg-tls

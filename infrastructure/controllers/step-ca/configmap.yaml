@@ -12,6 +12,7 @@ data:
       "key": "/home/step/secrets/intermediate_ca_key",
       "address": ":9000",
       "dnsNames": [
+        "ca.xzr.es",
         "cert.xzr.es",
         "step-ca.step-ca.svc.cluster.local"
       ],
@@ -43,6 +44,25 @@ data:
             "claims": {
               "defaultTLSCertDuration": "720h",
               "maxTLSCertDuration": "720h"
+            }
+          },
+          {
+            "type": "JWK",
+            "name": "devices",
+            "key": {
+              "use": "sig",
+              "kty": "EC",
+              "kid": "bIJ-ilDt_G7WV0HN9Eh_jD0n_4kbxNomlFL_ZiB3kQk",
+              "crv": "P-256",
+              "alg": "ES256",
+              "x": "Y097HQnp7km9A52C9AJ57raDQLpMe6A5XHQc1d53LvY",
+              "y": "QKrKmp8RqOMmsiq60pGMnHqOCFOTdrYWX-4OQzz6wl8"
+            },
+            "encryptedKey": "__DEVICES_ENCRYPTED_KEY__",
+            "claims": {
+              "defaultTLSCertDuration": "720h",
+              "maxTLSCertDuration": "720h",
+              "allowRenewalAfterExpiry": false
             }
           }
         ],
