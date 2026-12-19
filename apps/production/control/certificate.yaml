@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: control-agent-tls
+spec:
+  secretName: control-agent-tls
+  issuerRef:
+    name: step-ca-issuer
+    kind: ClusterIssuer
+  dnsNames:
+    - agent.control.xzr.es
+  privateKey:
+    algorithm: ECDSA
+    size: 256

@@ -33,8 +33,9 @@ spec:
   endpoints:
     - { dnsName: pg.xzr.es,     recordType: A, targets: [192.168.1.232] }
     - { dnsName: ca.xzr.es,     recordType: A, targets: [192.168.1.242] }
-    - { dnsName: loki.xzr.es,   recordType: A, targets: [192.168.1.243] }
-    - { dnsName: valkey.xzr.es, recordType: A, targets: [192.168.1.244] }
+    - { dnsName: loki.xzr.es,          recordType: A, targets: [192.168.1.243] }
+    - { dnsName: valkey.xzr.es,        recordType: A, targets: [192.168.1.244] }
+    - { dnsName: agent.control.xzr.es, recordType: A, targets: [192.168.1.245] }
 ---
 # The apex exists internally (SOA/NS) so the CoreDNS NXDOMAIN fallback never kicks in for it; copy the public answer.
 # shortcut: static copy of Cloudflare's proxy IPs, update if `dig @1.1.1.1 xzr.es` ever changes.

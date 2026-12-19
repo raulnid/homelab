@@ -1,0 +1,26 @@
+---
+# control.xzr.es goes to authentik-server (embedded outpost), which authenticates the user via SSO
+# and proxies to control.control:8080 (Provider for Control in blueprints/providers.yaml).
+# Agent streams do NOT use this route; they connect directly to https://agent.control.xzr.es with step-ca mTLS.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: control-route
+  namespace: authentik
+spec:
+  parentRefs:
+    - name: cilium-gateway
+      namespace: kube-system
+  hostnames:
+    - "control.xzr.es"
+  rules:
+    # No request timeout so browser SSE (/api/v1/events) stays open indefinitely
+    - timeouts:
+        request: 0s
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: authentik-server
+          port: 80

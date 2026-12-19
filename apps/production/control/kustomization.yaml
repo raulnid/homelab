@@ -4,7 +4,8 @@ namespace: control
 resources:
   - namespace.yaml
   - external-secret.yaml
+  - certificate.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml
-  - httproute.yaml
+  - service-agent.yaml

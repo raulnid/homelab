@@ -9,4 +9,5 @@ resources:
   - httproute.yaml
   - hubble-route.yaml
   - grimorio-route.yaml
+  - control-route.yaml
   - blueprints

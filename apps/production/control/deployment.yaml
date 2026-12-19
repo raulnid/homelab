@@ -1,3 +1,5 @@
+# UI/REST on :8080 (reached ONLY via authentik's embedded outpost at https://control.xzr.es).
+# Device agent streams on :8443 (dedicated step-ca mTLS LoadBalancer at https://agent.control.xzr.es).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -31,9 +33,24 @@ spec:
       containers:
         - name: control
           image: ghcr.io/raulnid/control:93788d59@sha256:f4a91191128ca7c849869442db70db20dc44478f65649bd35f6d512931c27c50
+          env:
+            - name: CONTROL_BIND
+              value: "0.0.0.0:8080"
+            - name: CONTROL_AGENT_BIND
+              value: "0.0.0.0:8443"
+            - name: CONTROL_AGENT_URL
+              value: "https://agent.control.xzr.es"
+            - name: CONTROL_TLS_CERT
+              value: "/etc/control-tls/tls.crt"
+            - name: CONTROL_TLS_KEY
+              value: "/etc/control-tls/tls.key"
+            - name: CONTROL_TLS_CLIENT_CA
+              value: "/etc/control-ca/ca.crt"
           ports:
             - name: http
               containerPort: 8080
+            - name: mtls
+              containerPort: 8443
           readinessProbe:
             httpGet:
               path: /api/v1/health
@@ -59,7 +76,21 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: agent-tls
+              mountPath: /etc/control-tls
+              readOnly: true
+            - name: client-ca
+              mountPath: /etc/control-ca
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: control-data
+        - name: agent-tls
+          secret:
+            secretName: control-agent-tls
+            defaultMode: 0440
+        - name: client-ca
+          secret:
+            secretName: homelab-root-ca
+            defaultMode: 0444
