@@ -106,7 +106,7 @@ specs:
       - authentication: { mode: required }
         fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
         toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - fromEntities: [world]
+      - fromEntities: [world, host, remote-node]
         toPorts: [{ ports: [{ port: "8443", protocol: TCP }] }]
       - fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }]
         toPorts: [{ ports: [{ port: "8443", protocol: TCP }] }]
