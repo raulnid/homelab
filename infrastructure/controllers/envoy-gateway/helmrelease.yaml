@@ -5,8 +5,6 @@ metadata:
   namespace: envoy-gateway-system
 spec:
   interval: 1h
-  dependsOn:
-    - name: envoy-gateway-crds
   chart:
     spec:
       chart: gateway-helm

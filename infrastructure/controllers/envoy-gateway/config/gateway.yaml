@@ -49,27 +49,11 @@ spec:
           from: All
         kinds:
           - kind: TLSRoute
-    - name: tcp-loki
+    - name: http-loki
       port: 3100
-      protocol: TCP
+      protocol: HTTP
       allowedRoutes:
         namespaces:
           from: All
         kinds:
-          - kind: TCPRoute
-    - name: tcp-postgres
-      port: 5432
-      protocol: TCP
-      allowedRoutes:
-        namespaces:
-          from: All
-        kinds:
-          - kind: TCPRoute
-    - name: tcp-valkey
-      port: 6379
-      protocol: TCP
-      allowedRoutes:
-        namespaces:
-          from: All
-        kinds:
-          - kind: TCPRoute
+          - kind: HTTPRoute
