@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../controllers/cilium
+  - ../../controllers/envoy-gateway
   - ../../controllers/cert-manager
   - ../../controllers/external-secrets
   - ../../controllers/kyverno

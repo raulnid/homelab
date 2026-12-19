@@ -7,6 +7,7 @@ resources:
   - ../../controllers/openbao
   - ../../controllers/step-ca
   - ../../controllers/cilium-gateway
+  - ../../controllers/envoy-gateway/config
   - ../../controllers/postgres/clusters
   - ../../controllers/powerdns
   - ../../controllers/blocky
