@@ -1,123 +1,7 @@
-# Cilium Gateway (Envoy, identity "ingress") -> the backend of each HTTPRoute, on its target port only.
-apiVersion: cilium.io/v2
-kind: CiliumClusterwideNetworkPolicy
-metadata:
-  name: gateway-to-backends
-specs:
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo, app.kubernetes.io/name: forgejo } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: jenkins, app.kubernetes.io/component: jenkins-controller } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: mealie, app: mealie } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: openbao, app.kubernetes.io/name: openbao, component: server } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "80", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: siyuan, app: siyuan } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "6806", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: stremio, app: stremio } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: homepage, app.kubernetes.io/name: homepage } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: miniflux, app.kubernetes.io/name: miniflux } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: linkding, app.kubernetes.io/name: linkding } }
-    ingress: [{ fromEntities: [ingress], toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }] }]
----
-# ADR-0004 / ADR-0005: Gateway uses Envoy ("ingress" entity), so SPIRE pod auth does not apply here; hairpin clients allow both hops.
-# Pods calling https://*.xzr.es go through the gateway VIP (OIDC back-channel to auth.xzr.es, kaniko pushing
-# to hub.xzr.es). Two checks apply on that path: L3/L4 from the pod to the "ingress" entity on 443, and then
-# Cilium's Envoy checks the pod's egress policy against the final backend at L7 and answers 403 if it isn't
-# allowed. That L7 check ignores audit mode, so both hops are listed here.
-apiVersion: cilium.io/v2
-kind: CiliumClusterwideNetworkPolicy
-metadata:
-  name: in-cluster-clients-via-gateway
-specs:
-  # OIDC relying parties -> auth.xzr.es
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana } }
-    egress: &oidc
-      - toEntities: [ingress]
-        toPorts: [{ ports: [{ port: "443", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
-        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: core } }
-    egress: *oidc
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: openbao, app.kubernetes.io/name: openbao, component: server } }
-    egress: *oidc
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo, app.kubernetes.io/name: forgejo } }
-    egress: *oidc
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: jenkins, app.kubernetes.io/component: jenkins-controller } }
-    egress: *oidc
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: miniflux, app.kubernetes.io/name: miniflux } }
-    egress: *oidc
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: linkding, app.kubernetes.io/name: linkding } }
-    egress: *oidc
-  # herakles walks auth, git and hub through the gateway, like a LAN client
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: herakles, app.kubernetes.io/name: herakles } }
-    egress:
-      - toEntities: [ingress]
-        toPorts: [{ ports: [{ port: "443", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
-        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo, app.kubernetes.io/name: forgejo } }]
-        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-  # VPS -> *.xzr.es: the VPS routes the gateway VIP into the tunnel and the wireguard pod masquerades
-  # it, so the pod is the client and needs every backend that has an HTTPRoute.
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }
-    egress:
-      - toEntities: [ingress]
-        toPorts:
-          - ports:
-              - { port: "443", protocol: TCP }
-              - { port: "80", protocol: TCP }
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
-        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo, app.kubernetes.io/name: forgejo } }]
-        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: jenkins, app.kubernetes.io/component: jenkins-controller } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: mealie, app: mealie } }]
-        toPorts: [{ ports: [{ port: "9000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana } }]
-        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: openbao, app.kubernetes.io/name: openbao, component: server } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: projectsend, app: projectsend } }]
-        toPorts: [{ ports: [{ port: "80", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: siyuan, app: siyuan } }]
-        toPorts: [{ ports: [{ port: "6806", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: stremio, app: stremio } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: homepage, app.kubernetes.io/name: homepage } }]
-        toPorts: [{ ports: [{ port: "3000", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: miniflux, app.kubernetes.io/name: miniflux } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: linkding, app.kubernetes.io/name: linkding } }]
-        toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }]
-  # kaniko agents -> hub.xzr.es
-  - endpointSelector:
-      matchExpressions:
-        - { key: k8s:io.kubernetes.pod.namespace, operator: In, values: [jenkins] }
-        - { key: app.kubernetes.io/component, operator: DoesNotExist }
-    egress:
-      - toEntities: [ingress]
-        toPorts: [{ ports: [{ port: "443", protocol: TCP }] }]
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: harbor, app: harbor, component: nginx } }]
-        toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
----
-# Envoy Gateway control plane <-> Envoy Proxy data plane (xDS on :18000, SPIRE mutual auth)
+# Envoy Gateway: unified edge proxy (192.168.1.240) for HTTP/HTTPS Terminate, TLS Passthrough (ca.xzr.es,
+# agent.control.xzr.es), and TCP :3100 (loki.xzr.es).
+# ADR-0005: Envoy Proxy runs as pods in envoy-gateway-system, so all pod-to-pod flows (xDS, hairpin, and
+# gateway -> backend) enforce SPIRE mutual auth.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -251,7 +135,7 @@ specs:
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: logging, app.kubernetes.io/name: loki } }
     ingress: [{ authentication: *egspire, fromEndpoints: [{ matchLabels: *egproxy }], toPorts: [{ ports: [{ port: "3100", protocol: TCP }] }] }]
 ---
-# In-cluster & WireGuard clients -> Envoy Proxy pods
+# In-cluster & WireGuard clients -> Envoy Proxy pods (single hop; Envoy handles backend routing)
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:

@@ -9,6 +9,5 @@ resources:
   - certificate.yaml
   - deployment.yaml
   - service.yaml
-  - service-external.yaml
   - tlsroute.yaml
   - pdb.yaml

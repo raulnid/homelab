@@ -5,8 +5,8 @@ metadata:
   namespace: miniflux
 spec:
   parentRefs:
-    - name: cilium-gateway
-      namespace: kube-system
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
   hostnames:
     - "rss.xzr.es"
   rules:

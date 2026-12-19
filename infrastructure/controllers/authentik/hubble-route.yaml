@@ -10,8 +10,8 @@ metadata:
   namespace: authentik
 spec:
   parentRefs:
-    - name: cilium-gateway
-      namespace: kube-system
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
   hostnames:
     - "hubble.xzr.es"
   rules:

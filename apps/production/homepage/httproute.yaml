@@ -5,8 +5,8 @@ metadata:
   namespace: homepage
 spec:
   parentRefs:
-    - name: cilium-gateway
-      namespace: kube-system
+    - name: envoy-gateway
+      namespace: envoy-gateway-system
   hostnames:
     - "home.xzr.es"
   rules:

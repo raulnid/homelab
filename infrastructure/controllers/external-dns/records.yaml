@@ -6,23 +6,26 @@ metadata:
   namespace: external-dns
 spec:
   endpoints:
-    # everything behind the cilium-gateway
-    - { dnsName: auth.xzr.es,    recordType: A, targets: [192.168.1.240] }
-    - { dnsName: control.xzr.es, recordType: A, targets: [192.168.1.240] }
-    - { dnsName: files.xzr.es,   recordType: A, targets: [192.168.1.240] }
-    - { dnsName: git.xzr.es,     recordType: A, targets: [192.168.1.240] }
-    - { dnsName: grimorio.xzr.es, recordType: A, targets: [192.168.1.240] }
-    - { dnsName: home.xzr.es,    recordType: A, targets: [192.168.1.240] }
-    - { dnsName: hub.xzr.es,     recordType: A, targets: [192.168.1.240] }
-    - { dnsName: hubble.xzr.es,  recordType: A, targets: [192.168.1.240] }
-    - { dnsName: jenkins.xzr.es, recordType: A, targets: [192.168.1.240] }
-    - { dnsName: links.xzr.es,   recordType: A, targets: [192.168.1.240] }
-    - { dnsName: mealie.xzr.es,  recordType: A, targets: [192.168.1.240] }
-    - { dnsName: rss.xzr.es,     recordType: A, targets: [192.168.1.240] }
-    - { dnsName: siyuan.xzr.es,  recordType: A, targets: [192.168.1.240] }
-    - { dnsName: stats.xzr.es,   recordType: A, targets: [192.168.1.240] }
-    - { dnsName: stremio.xzr.es, recordType: A, targets: [192.168.1.240] }
-    - { dnsName: vault.xzr.es,   recordType: A, targets: [192.168.1.240] }
+    # Unified Envoy Gateway VIP (HTTP/HTTPS Terminate, TLS Passthrough for ca/agent.control, TCP :3100 for Loki)
+    - { dnsName: agent.control.xzr.es, recordType: A, targets: [192.168.1.240] }
+    - { dnsName: auth.xzr.es,          recordType: A, targets: [192.168.1.240] }
+    - { dnsName: ca.xzr.es,            recordType: A, targets: [192.168.1.240] }
+    - { dnsName: control.xzr.es,       recordType: A, targets: [192.168.1.240] }
+    - { dnsName: files.xzr.es,         recordType: A, targets: [192.168.1.240] }
+    - { dnsName: git.xzr.es,           recordType: A, targets: [192.168.1.240] }
+    - { dnsName: grimorio.xzr.es,      recordType: A, targets: [192.168.1.240] }
+    - { dnsName: home.xzr.es,          recordType: A, targets: [192.168.1.240] }
+    - { dnsName: hub.xzr.es,           recordType: A, targets: [192.168.1.240] }
+    - { dnsName: hubble.xzr.es,        recordType: A, targets: [192.168.1.240] }
+    - { dnsName: jenkins.xzr.es,       recordType: A, targets: [192.168.1.240] }
+    - { dnsName: links.xzr.es,         recordType: A, targets: [192.168.1.240] }
+    - { dnsName: loki.xzr.es,          recordType: A, targets: [192.168.1.240] }
+    - { dnsName: mealie.xzr.es,        recordType: A, targets: [192.168.1.240] }
+    - { dnsName: rss.xzr.es,           recordType: A, targets: [192.168.1.240] }
+    - { dnsName: siyuan.xzr.es,        recordType: A, targets: [192.168.1.240] }
+    - { dnsName: stats.xzr.es,         recordType: A, targets: [192.168.1.240] }
+    - { dnsName: stremio.xzr.es,       recordType: A, targets: [192.168.1.240] }
+    - { dnsName: vault.xzr.es,         recordType: A, targets: [192.168.1.240] }
 ---
 apiVersion: externaldns.k8s.io/v1alpha1
 kind: DNSEndpoint
@@ -31,11 +34,9 @@ metadata:
   namespace: external-dns
 spec:
   endpoints:
+    # Dedicated database VIPs (kept separate from the HTTP/TLS Gateway)
     - { dnsName: pg.xzr.es,     recordType: A, targets: [192.168.1.232] }
-    - { dnsName: ca.xzr.es,     recordType: A, targets: [192.168.1.242] }
-    - { dnsName: loki.xzr.es,          recordType: A, targets: [192.168.1.243] }
-    - { dnsName: valkey.xzr.es,        recordType: A, targets: [192.168.1.244] }
-    - { dnsName: agent.control.xzr.es, recordType: A, targets: [192.168.1.245] }
+    - { dnsName: valkey.xzr.es, recordType: A, targets: [192.168.1.244] }
 ---
 # The apex exists internally (SOA/NS) so the CoreDNS NXDOMAIN fallback never kicks in for it; copy the public answer.
 # shortcut: static copy of Cloudflare's proxy IPs, update if `dig @1.1.1.1 xzr.es` ever changes.

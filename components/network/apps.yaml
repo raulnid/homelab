@@ -95,7 +95,7 @@ specs:
         toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
 ---
 # Control: UI (:8080) reached ONLY through authentik's embedded outpost with SPIRE mutual auth;
-# Agent streams (:8443) reached directly via LoadBalancer 192.168.1.245 with strict step-ca mTLS.
+# Agent streams (:8443) reached via Envoy Gateway TLSRoute passthrough (agent.control.xzr.es:443, in gateway.yaml).
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -106,18 +106,10 @@ specs:
       - authentication: { mode: required }
         fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }]
         toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-      - fromEntities: [world, host, remote-node]
-        toPorts: [{ ports: [{ port: "8443", protocol: TCP }] }]
-      - fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }]
-        toPorts: [{ ports: [{ port: "8443", protocol: TCP }] }]
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: authentik, app.kubernetes.io/name: authentik, app.kubernetes.io/component: server } }
     egress:
       - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: control, app.kubernetes.io/name: control } }]
         toPorts: [{ ports: [{ port: "8080", protocol: TCP }] }]
-  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: wireguard, app: wireguard } }
-    egress:
-      - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: control, app.kubernetes.io/name: control } }]
-        toPorts: [{ ports: [{ port: "8443", protocol: TCP }] }]
 ---
 # WireGuard to the Hetzner VPS. The pod routes what the VPS forwards through the tunnel and
 # masquerades it: the Minecraft server on the nodes (25565) and a LAN service on 8081.

@@ -118,7 +118,7 @@ spec:
       fromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana } }]
       toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }]
 ---
-# Logs: alloy (DaemonSet) and LAN/VPS shippers through the 192.168.1.243 VIP push to Loki, Grafana queries it
+# Logs: alloy (DaemonSet) and LAN/VPS shippers through Envoy Gateway (192.168.1.240:3100) push to Loki, Grafana queries it
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -133,8 +133,6 @@ spec:
       fromEndpoints:
         - matchLabels: { k8s:io.kubernetes.pod.namespace: logging, app.kubernetes.io/name: alloy }
         - matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: grafana }
-      toPorts: [{ ports: [{ port: "3100", protocol: TCP }] }]
-    - fromEntities: [world]
       toPorts: [{ ports: [{ port: "3100", protocol: TCP }] }]
 ---
 apiVersion: cilium.io/v2

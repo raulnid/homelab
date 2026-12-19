@@ -28,7 +28,7 @@ spec:
     # roll the agents when cilium-config changes (otherwise toggles like the one above need a manual restart)
     rollOutCiliumPods: true
     gatewayAPI:
-      enabled: true
+      enabled: false
     l2announcements:
       enabled: true
       # one control plane: a short API hiccup was enough to move VIPs, and each move risks stale ARP entries

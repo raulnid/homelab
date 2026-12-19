@@ -1,11 +1,10 @@
-# Dedicated L2 LoadBalancer for end-to-end step-ca mTLS device agent streams (agent.control.xzr.es:443 -> :8443)
+# ClusterIP service for end-to-end step-ca mTLS device agent streams (exposed via Envoy Gateway TLSRoute on agent.control.xzr.es:443)
 apiVersion: v1
 kind: Service
 metadata:
   name: control-agent
 spec:
-  type: LoadBalancer
-  loadBalancerIP: 192.168.1.245
+  type: ClusterIP
   selector:
     app.kubernetes.io/name: control
   ports:
