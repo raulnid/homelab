@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: control
-          image: ghcr.io/raulnid/control:46d8180e@sha256:5a77342ff21cf363a5313ca5074e60af8ac7abf7e07e18e63aefafd80933177e
+          image: ghcr.io/raulnid/control:46d8180e@sha256:1162400a07073dcddabe6a8b7139bec65d85b65ede83dfeb69703bb4282c6d4f
           env:
             - name: CONTROL_BIND
               value: "0.0.0.0:8080"
