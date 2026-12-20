@@ -48,3 +48,13 @@ spec:
   owner: linkding
   cluster:
     name: pg
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: control
+spec:
+  name: control
+  owner: control
+  cluster:
+    name: pg

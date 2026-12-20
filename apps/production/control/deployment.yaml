@@ -38,6 +38,8 @@ spec:
               value: "0.0.0.0:8080"
             - name: CONTROL_AGENT_BIND
               value: "0.0.0.0:8443"
+            - name: CONTROL_METRICS_BIND
+              value: "0.0.0.0:9090"
             - name: CONTROL_AGENT_URL
               value: "https://agent.control.xzr.es"
             - name: CONTROL_PUBLIC_URL
@@ -48,17 +50,44 @@ spec:
               value: "devices.xzr.es"
             - name: CONTROL_AUTH_HEADER
               value: "X-authentik-username"
+            - name: CONTROL_CANARY_SOAK_SECS
+              value: "300"
             - name: CONTROL_TLS_CERT
               value: "/etc/control-tls/tls.crt"
             - name: CONTROL_TLS_KEY
               value: "/etc/control-tls/tls.key"
             - name: CONTROL_TLS_CLIENT_CA
               value: "/etc/control-ca/ca.crt"
+            # ADR-0002: PostgreSQL verify-full mTLS with OpenBao-rotated passwords and 24h client cert.
+            - name: CONTROL_DB_HOST
+              value: "pg-rw.pg-internal.svc.cluster.local"
+            - name: CONTROL_DB_PORT
+              value: "5432"
+            - name: CONTROL_DB_NAME
+              value: "control"
+            - name: CONTROL_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: control-db-creds
+                  key: username
+            - name: CONTROL_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: control-db-creds
+                  key: password
+            - name: CONTROL_DB_TLS_CA
+              value: "/etc/control-ca/ca.crt"
+            - name: CONTROL_DB_TLS_CERT
+              value: "/etc/pg-tls/tls.crt"
+            - name: CONTROL_DB_TLS_KEY
+              value: "/etc/pg-tls/tls.key"
           ports:
             - name: http
               containerPort: 8080
             - name: mtls
               containerPort: 8443
+            - name: metrics
+              containerPort: 9090
           readinessProbe:
             httpGet:
               path: /api/v1/health
@@ -72,10 +101,10 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              cpu: 10m
-              memory: 16Mi
+              cpu: 20m
+              memory: 24Mi
             limits:
-              memory: 64Mi
+              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -90,6 +119,9 @@ spec:
             - name: client-ca
               mountPath: /etc/control-ca
               readOnly: true
+            - name: pg-tls
+              mountPath: /etc/pg-tls
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -102,3 +134,7 @@ spec:
           secret:
             secretName: homelab-root-ca
             defaultMode: 0444
+        - name: pg-tls
+          secret:
+            secretName: control-pg-tls
+            defaultMode: 0440

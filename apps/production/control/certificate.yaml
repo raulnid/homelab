@@ -12,3 +12,25 @@ spec:
   privateKey:
     algorithm: ECDSA
     size: 256
+---
+# Client certificate for the "control" Postgres user (24h, OpenBao PKI); pg_hba requires it on top of the password.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: control-postgres
+spec:
+  secretName: control-pg-tls
+  duration: 24h
+  renewBefore: 8h
+  commonName: control
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages:
+    - client auth
+    - digital signature
+    - key encipherment
+  issuerRef:
+    name: openbao-pg-client
+    kind: ClusterIssuer
+    group: cert-manager.io

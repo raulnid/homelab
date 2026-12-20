@@ -1,0 +1,47 @@
+# control (apps/production/control) exposes Prometheus metrics on :9090 (cluster-internal only).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: control
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [control]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: control
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: control
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: control
+      rules:
+        - alert: ControlDown
+          expr: absent(up{job="monitoring/control"} == 1)
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: control-api is down or not scraped
+        - alert: ControlDeviceCertExpiringSoon
+          expr: control_device_cert_expiry_timestamp_seconds > 0 and (control_device_cert_expiry_timestamp_seconds - time() < 7 * 86400)
+          for: 1h
+          labels: { severity: warning }
+          annotations:
+            summary: "Device mTLS certificate for {{ $labels.hostname }} expires in {{ $value | humanizeDuration }}"
+        - alert: ControlDeviceOverheating
+          expr: control_device_temp_celsius > 85
+          for: 5m
+          labels: { severity: warning }
+          annotations:
+            summary: "Device {{ $labels.hostname }} temperature is {{ $value }}C"

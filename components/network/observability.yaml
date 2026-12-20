@@ -38,6 +38,8 @@ spec:
       toPorts: [{ ports: [{ port: "4000", protocol: TCP }] }]
     - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: herakles, app.kubernetes.io/name: herakles } }]
       toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }]
+    - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: control, app.kubernetes.io/name: control } }]
+      toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }]
     # /metrics on Garage's admin port, open without a token: this allow is the access control
     - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: garage, app.kubernetes.io/name: garage } }]
       toPorts: [{ ports: [{ port: "3903", protocol: TCP }] }]
@@ -63,6 +65,8 @@ specs:
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: blocky, app.kubernetes.io/name: blocky } }
     ingress: [{ authentication: *spire, fromEndpoints: [{ matchLabels: *prom }], toPorts: [{ ports: [{ port: "4000", protocol: TCP }] }] }]
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: herakles, app.kubernetes.io/name: herakles } }
+    ingress: [{ authentication: *spire, fromEndpoints: [{ matchLabels: *prom }], toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }] }]
+  - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: control, app.kubernetes.io/name: control } }
     ingress: [{ authentication: *spire, fromEndpoints: [{ matchLabels: *prom }], toPorts: [{ ports: [{ port: "9090", protocol: TCP }] }] }]
   - endpointSelector: { matchLabels: { k8s:io.kubernetes.pod.namespace: garage, app.kubernetes.io/name: garage } }
     ingress: [{ authentication: *spire, fromEndpoints: [{ matchLabels: *prom }], toPorts: [{ ports: [{ port: "3903", protocol: TCP }] }] }]
