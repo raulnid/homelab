@@ -40,6 +40,14 @@ spec:
               value: "0.0.0.0:8443"
             - name: CONTROL_AGENT_URL
               value: "https://agent.control.xzr.es"
+            - name: CONTROL_PUBLIC_URL
+              value: "https://control.xzr.es"
+            - name: CONTROL_STEP_CA_URL
+              value: "https://ca.xzr.es"
+            - name: CONTROL_DEVICE_DOMAIN
+              value: "devices.xzr.es"
+            - name: CONTROL_AUTH_HEADER
+              value: "X-authentik-username"
             - name: CONTROL_TLS_CERT
               value: "/etc/control-tls/tls.crt"
             - name: CONTROL_TLS_KEY
