@@ -50,6 +50,8 @@ spec:
               value: "devices.xzr.es"
             - name: CONTROL_AUTH_HEADER
               value: "X-authentik-username"
+            - name: CONTROL_TRUSTED_PROXIES
+              value: "10.244.0.0/16"
             - name: CONTROL_CANARY_SOAK_SECS
               value: "300"
             - name: CONTROL_TLS_CERT
