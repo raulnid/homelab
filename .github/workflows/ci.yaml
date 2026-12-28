@@ -80,8 +80,16 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install ansible-core ansible-lint
 
+      - name: Cache Ansible collections
+        id: ansible-collections-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.ansible/collections
+          key: ansible-collections-${{ runner.os }}-${{ hashFiles('ansible/requirements.yaml') }}
+
       - name: Install Ansible collections
-        run: ansible-galaxy collection install -r ansible/requirements.yaml
+        if: steps.ansible-collections-cache.outputs.cache-hit != 'true'
+        run: ansible-galaxy collection install --no-deps -r ansible/requirements.yaml
 
       - name: Syntax check and lint
         working-directory: ansible
