@@ -6,3 +6,7 @@ description = "Test fixtures and public non-secret identifiers"
 paths = [
   '''infrastructure/controllers/kyverno/policies/tests/.*\.yaml$''',
 ]
+# Jenkins plugin versions such as 4.737.vb_3d1a_0e7cf0b_ (the `-auth:` in the plugin name looks like a key)
+regexes = [
+  '''^\d+(\.\d+)*\.v[0-9a-f_]+$''',
+]
