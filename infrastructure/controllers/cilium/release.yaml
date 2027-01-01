@@ -52,6 +52,10 @@ spec:
           enabled: true
           install:
             enabled: true
+            # spire-server 1.15 images run as uid 1000, but its volume and socket hostPath belong to root
+            server:
+              securityContext:
+                runAsUser: 0
     operator:
       replicas: 1
     hubble:
