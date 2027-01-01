@@ -21,6 +21,9 @@ spec:
     # was `mtu: 1400`: the chart key is uppercase, so it was ignored. 1500 = eno1 MTU, Cilium sizes the pods from it
     MTU: 1500
     kubeProxyReplacement: true
+    # without kube-proxy the agents serve the API ClusterIP themselves: reach the API directly or an API restart locks them out
+    k8sServiceHost: 192.168.1.20
+    k8sServicePort: 6443
     # ADR-0004: enforce cluster-wide default-deny (components/network) with IPsec encryption on cross-node traffic.
     # Enforce the default-deny in components/network. `true` only logs would-be drops (verdict AUDIT in Hubble),
     # except at the gateway: its L7 check of in-cluster clients drops even in audit mode.
