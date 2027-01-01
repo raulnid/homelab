@@ -5,6 +5,9 @@
   handlers:
     - name: Restart journald
       ansible.builtin.systemd_service: { name: systemd-journald, state: restarted }
+    - name: Load inotify limit
+      ansible.builtin.command: sysctl -p /etc/sysctl.d/90-inotify.conf
+      changed_when: true
     # the new limit only applies at the next rotation; trim what is already there now
     - name: Vacuum journal
       ansible.builtin.command: journalctl --vacuum-size=500M
@@ -53,6 +56,15 @@
           }
         mode: "0644"
       notify: Restart multipathd
+
+    - name: Inotify instances raised to 1024
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/90-inotify.conf
+        content: |
+          # kube-proxy/cilium fail with "too many open files" at the default 128
+          fs.inotify.max_user_instances = 1024
+        mode: "0644"
+      notify: Load inotify limit
 
 - name: Longhorn storage nodes
   hosts: longhorn_storage
