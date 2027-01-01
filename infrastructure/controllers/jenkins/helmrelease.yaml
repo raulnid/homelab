@@ -27,12 +27,13 @@ spec:
         existingSecret: jenkins-admin
         userKey: jenkins-admin-user
         passwordKey: jenkins-admin-password
+      # pinned: they are reinstalled on every start, and a newer one can need a plugin newer than the chart pins
       additionalPlugins:
-        - oic-auth
+        - oic-auth:4.737.vb_3d1a_0e7cf0b_
         # globalMatrix in the JCasC authorizationStrategy
-        - matrix-auth
+        - matrix-auth:3.3
         # the `jobs:` JCasC block below
-        - job-dsl
+        - job-dsl:3759.v91c1108cc4dd
       # JVM truststore = default cacerts + Homelab Root CA (auth.xzr.es is served with a step-ca cert)
       javaOpts: >-
         -Djavax.net.ssl.trustStore=/var/jenkins_truststore/cacerts
