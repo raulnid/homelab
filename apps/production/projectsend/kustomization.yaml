@@ -7,3 +7,6 @@ resources:
   - mysql.yaml
   - deployment.yaml
   - httproute.yaml
+configMapGenerator:
+  - name: projectsend-php
+    files: [session.ini]

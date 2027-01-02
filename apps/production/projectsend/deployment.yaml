@@ -42,7 +42,7 @@ spec:
     spec:
       containers:
         - name: projectsend
-          image: lscr.io/linuxserver/projectsend:r2098-ls7
+          image: lscr.io/linuxserver/projectsend:r2098-ls15
           env:
             # owner of the copied files on patron (xzr)
             - { name: PUID, value: "1000" }
@@ -55,6 +55,11 @@ spec:
               mountPath: /config
             - name: data
               mountPath: /data
+            # PHP also scans /config/php
+            - name: php
+              mountPath: /config/php/session.ini
+              subPath: session.ini
+              readOnly: true
           resources:
             requests:
               memory: "128Mi"
@@ -68,6 +73,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: projectsend-data
+        - name: php
+          configMap:
+            name: projectsend-php
 ---
 apiVersion: v1
 kind: Service
