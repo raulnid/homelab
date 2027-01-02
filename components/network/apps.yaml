@@ -115,7 +115,7 @@ specs:
 # masquerades it: the Minecraft server on the nodes (25565) and a LAN service on 8081.
 # LAN clients can also join through the 192.168.1.241 VIP (51822/UDP).
 # Remote peers of the VPS arrive here masqueraded as it, so these rules are also what the VPS itself
-# can reach at home: web, SSH and Blocky, not the whole LAN.
+# can reach at home: web, SSH, Blocky and one workstation port, not the whole LAN.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
@@ -140,6 +140,8 @@ spec:
             - { port: "22", protocol: TCP }
             - { port: "80", protocol: TCP }
             - { port: "443", protocol: TCP }
+    - toCIDR: [192.168.1.44/32]  # workstation
+      toPorts: [{ ports: [{ port: "3773", protocol: TCP }] }]
     - toCIDR: [192.168.1.250/32]
       toPorts: [{ ports: [{ port: "53", protocol: UDP }, { port: "53", protocol: TCP }] }]
     - toEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: blocky, app.kubernetes.io/name: blocky } }]
